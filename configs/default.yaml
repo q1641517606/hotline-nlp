@@ -1,0 +1,72 @@
+# Default production configuration for hotline-nlp
+# Environment variables with prefix HOTLINE_NLP_ override these values.
+
+service:
+  host: "0.0.0.0"
+  port: 9042
+  log_level: "INFO"
+  workers: 1
+
+inference:
+  # Supported backends: "pytorch", "onnx", "mock" (mock is for local CPU smoke testing)
+  backend: "mock"
+  device: "auto"
+  max_seq_length: 128
+  use_fp16: true
+  # Dynamic batch queue settings
+  enable_batch_queue: true
+  max_batch_size: 16
+  max_wait_ms: 15
+  queue_max_size: 512
+
+# Per-model-type isolated thresholds & fallback rules
+models:
+  biz:
+    model_path: "models/intent_biz"
+    onnx_path: "models/intent_biz/model.onnx"
+    unknown_max_prob: 0.55
+    unknown_margin: 0.10
+    unknown_label: "Unknown"
+    enable_human_fallback: true
+    human_fallback_label: "转人工"
+    human_fallback_keywords:
+      - "转人工"
+      - "找人工"
+      - "人工客服"
+      - "我要投诉"
+      - "真人客服"
+  route:
+    model_path: "models/intent_route"
+    onnx_path: "models/intent_route/model.onnx"
+    unknown_max_prob: 0.50
+    unknown_margin: 0.08
+    unknown_label: "Unknown"
+    enable_human_fallback: false
+  emotion:
+    model_path: "models/intent_emotion"
+    onnx_path: "models/intent_emotion/model.onnx"
+    unknown_max_prob: 0.50
+    unknown_margin: 0.05
+    unknown_label: "Neutral"
+    enable_human_fallback: false
+  tone:
+    model_path: "models/intent_tone"
+    onnx_path: "models/intent_tone/model.onnx"
+    unknown_max_prob: 0.50
+    unknown_margin: 0.05
+    unknown_label: "Neutral"
+    enable_human_fallback: false
+  slot:
+    model_path: "models/slot_ner"
+    min_confidence: 0.50
+    enable_logistics_rules: true
+
+training:
+  # Allowed training script basenames (strict whitelist)
+  allowed_scripts:
+    - "train_intent_encoder.py"
+    - "train_slot_ner.py"
+    - "eval_qwen_llm.py"
+  scripts_dir: "benchmarks"
+  log_dir: "logs/training"
+  max_concurrent_jobs: 1

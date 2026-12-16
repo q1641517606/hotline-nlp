@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Data & Models (NEVER commit raw PII data or large checkpoints)
+data/raw/
+data/desensitized/
+data/splits/
+models/
+checkpoints/
+outputs/
+*.onnx
+*.pt
+*.bin
+*.safetensors
+
+# Logs & OS & IDE
+logs/
+*.log
+.DS_Store
+.env
+.idea/
+.vscode/

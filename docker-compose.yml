@@ -1,0 +1,27 @@
+services:
+  hotline-nlp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: hotline-nlp-engine
+    ports:
+      - "9042:9042"
+    environment:
+      - HOTLINE_NLP_CONFIG_PATH=/app/configs/default.yaml
+      - HOTLINE_NLP_BACKEND=mock
+      - HOTLINE_NLP_LOG_LEVEL=INFO
+    volumes:
+      - ./configs:/app/configs:ro
+      - ./models:/app/models:ro
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: hotline-nlp-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./configs/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - hotline-nlp
+    restart: unless-stopped
